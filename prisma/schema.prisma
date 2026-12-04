@@ -15,30 +15,74 @@ datasource db {
 }
 
 model Pokemon {
-  id      String @id
-  name    String
-  type    String
-  hp      Int
-  attack  Int
-  defense Int
-  level   Int    @default(1)
-  spriteUrl String? @map("sprite_url")
-  baseExperience Int? @map("base_experience")
-  height Int?
-  weight Int?
-  trainerId String? @map("trainer_id") @db.Uuid
-  trainer Trainer? @relation(fields: [trainerId], references: [id], onDelete: SetNull)
+  id             String    @id
+  name           String
+  type           String
+  hp             Int
+  attack         Int
+  defense        Int
+  level          Int       @default(1)
+  spriteUrl      String?   @map("sprite_url")
+  baseExperience Int?      @map("base_experience")
+  height         Int?
+  weight         Int?
+  trainerId      String?   @map("trainer_id") @db.Uuid
+  trainer        Trainer?  @relation(fields: [trainerId], references: [id], onDelete: SetNull)
+  captures       Capture[]
 
+  @@index([trainerId])
   @@map("pokemons")
 }
 
 model Trainer {
-  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  name      String   @db.VarChar(150)
-  email     String   @unique @db.VarChar(255)
-  city      String   @db.VarChar(100)
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  pokemons  Pokemon[]
+  id            String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name          String         @db.VarChar(150)
+  email         String         @unique @db.VarChar(255)
+  city          String         @db.VarChar(100)
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  // Entrega 3: credenciais e papel de acesso (RBAC).
+  // password é opcional para preservar treinadores criados antes da autenticação.
+  password      String?        @db.VarChar(255)
+  role          TrainerRole    @default(TRAINER)
+  pokemons      Pokemon[]
+  captures      Capture[]
+  refreshTokens RefreshToken[]
 
   @@map("trainers")
+}
+
+enum TrainerRole {
+  TRAINER
+  GYM_LEADER
+  ADMIN
+
+  @@map("trainer_role")
+}
+
+// Entrega 3: cada captura é um Pokémon do time do treinador (máximo de 6).
+model Capture {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  trainerId  String   @map("trainer_id") @db.Uuid
+  pokemonId  String   @map("pokemon_id")
+  nickname   String?  @db.VarChar(50)
+  level      Int      @default(1)
+  capturedAt DateTime @default(now()) @map("captured_at") @db.Timestamptz(6)
+  trainer    Trainer  @relation(fields: [trainerId], references: [id], onDelete: Cascade)
+  pokemon    Pokemon  @relation(fields: [pokemonId], references: [id], onDelete: Cascade)
+
+  @@index([trainerId])
+  @@map("captures")
+}
+
+// Entrega 3: refresh tokens persistidos para rotação e revogação de sessão.
+model RefreshToken {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  token     String   @unique @db.VarChar(255)
+  trainerId String   @map("trainer_id") @db.Uuid
+  expiresIn DateTime @map("expires_in") @db.Timestamptz(6)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  trainer   Trainer  @relation(fields: [trainerId], references: [id], onDelete: Cascade)
+
+  @@index([trainerId])
+  @@map("refresh_tokens")
 }
