@@ -1,126 +1,93 @@
-# 🎮 PokéManager API
+# PokéManager API
 
-![CI Workflow](https://img.shields.io/github/actions/workflow/status/EdBarros0/API-Pokemon/ci.yml?branch=main)
-![Node.js](https://img.shields.io/badge/Node.js-22-green?logo=nodedotjs)
-![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?logo=typescript)
-![Coverage](https://img.shields.io/badge/coverage-100%25-brightgreen)
+![CI](https://img.shields.io/github/actions/workflow/status/EdBarros0/API-Pokemon/ci.yml?branch=main)
 
-API RESTful para gerenciamento de Treinadores e Pokémons, construída com Clean Architecture ao longo da disciplina de **Desenvolvimento de APIs Modernas**. Ela integra os dados oficiais da [PokéAPI](https://pokeapi.co) e permite que cada treinador monte um time de até 6 Pokémons.
+API REST para cadastrar treinadores e montar times de Pokémon (até 6 por treinador), usando os dados oficiais da [PokéAPI](https://pokeapi.co). O projeto foi feito em etapas ao longo da disciplina e segue Clean Architecture.
 
-🔗 **URL de Produção:** _(preencher após o deploy no Render)_
-📖 **Documentação Swagger:** `<URL de produção>/api/docs`
-🩺 **Healthcheck:** `<URL de produção>/health`
+Produção: ainda não publicada.
 
-## 🛠️ Tecnologias Utilizadas
+## Stack
 
-- Node.js 22 e TypeScript (strict)
-- Express 5 com Clean Architecture (domain, application, infrastructure, main)
-- Prisma ORM e PostgreSQL
-- Zod (validação de payloads e do `.env`)
-- JWT, bcrypt, Helmet, CORS e Rate Limiting
-- Jest, Supertest e nock
-- Pino (logs estruturados)
-- Docker multi-stage e Docker Compose
-- GitHub Actions (CI)
+Node.js 22, TypeScript, Express 5, Prisma + PostgreSQL, Zod, JWT/bcrypt, Jest + Supertest, Pino, Docker e GitHub Actions.
 
-## 🚀 Como Executar o Projeto Localmente
+## Rodando localmente
 
-### Pré-requisitos
-
-- Docker e Docker Compose
-- Node.js 22+ e npm (para desenvolvimento e testes)
-
-### Opção 1: tudo via Docker
+Precisa de Node 22+ e Docker.
 
 ```bash
-# 1. Clone o repositório
-git clone https://github.com/EdBarros0/API-Pokemon.git
-cd API-Pokemon
-
-# 2. Configure as variáveis de ambiente e gere um JWT_SECRET
-cp .env.example .env
-#    edite o .env e preencha JWT_SECRET (openssl rand -hex 32) e ADMIN_PASSWORD
-
-# 3. Suba a API e o banco de dados
-docker compose up -d
-
-# 4. Acesse a documentação
-#    http://localhost:3333/api/docs
-```
-
-### Opção 2: API local + banco no Docker (desenvolvimento)
-
-```bash
+cp .env.example .env        # preencher JWT_SECRET (openssl rand -hex 32) e ADMIN_PASSWORD
 npm install
 docker compose up -d postgres
-npx prisma migrate dev     # aplica as migrations
-npm run db:seed            # cria o primeiro ADMIN (ADMIN_EMAIL / ADMIN_PASSWORD do .env)
-npm run run-dev            # http://localhost:3333
+npx prisma migrate dev
+npm run db:seed             # cria o usuário admin definido no .env
+npm run run-dev
 ```
 
-> Se a porta 5432 já estiver em uso por um Postgres local, defina `POSTGRES_PORT=5433` no `.env` e ajuste a `DATABASE_URL`.
+A API sobe em `http://localhost:3333` e a documentação do Swagger fica em `/api/docs`.
 
-## 🧪 Testes
+Se a porta 5432 já estiver ocupada por outro Postgres, mude `POSTGRES_PORT` e a `DATABASE_URL` no `.env` (eu uso a 5433).
+
+Para subir tudo pelo Docker, API e banco juntos:
 
 ```bash
-npm run test:unit         # testes unitários (sem banco, em milissegundos)
-npm run test:integration  # testes HTTP com Supertest no banco de teste (.env.test)
-npm run test:coverage     # suíte completa com relatório em coverage/lcov-report/index.html
+docker compose up -d
 ```
 
-O banco de teste (`manager_test`) precisa existir no Postgres do Docker:
+## Testes
+
+Os testes de integração usam um banco separado, o `manager_test`, que precisa ser criado uma vez:
 
 ```bash
 docker exec -it manager_postgres createdb -U manager manager_test
 ```
 
-## ✅ Qualidade
+Depois:
 
 ```bash
-npm run lint        # ESLint + Prettier (zero warnings)
-npm run typecheck   # tsc --noEmit
-npm run build       # compila para dist/
+npm run test:unit         # só regras de negócio, sem banco
+npm run test:integration  # rotas HTTP com banco de teste
+npm run test:coverage     # tudo, com relatório de cobertura
 ```
 
-## 🔐 Autenticação e papéis
+Também tem `npm run lint`, `npm run typecheck` e `npm run build`. O CI roda tudo isso a cada push.
 
-| Papel | Permissões |
-| --- | --- |
-| `TRAINER` | Papel padrão do autocadastro. Gerencia o próprio time e os próprios dados. |
-| `GYM_LEADER` | Gerencia o catálogo de Pokémons e promove treinadores (exceto a ADMIN). |
-| `ADMIN` | Acesso total: concede ou remove ADMIN e solta Pokémons de qualquer treinador. |
+## Autenticação
 
-Fluxo: `POST /api/v1/auth/register` → `POST /api/v1/auth/login` (devolve o `accessToken`, com validade de 15 min, e o `refreshToken`, também gravado em cookie HttpOnly) → envie `Authorization: Bearer <accessToken>` nas rotas protegidas → `POST /api/v1/auth/refresh-token` para renovar → `POST /api/v1/auth/logout` para encerrar.
+O cadastro é feito em `POST /api/v1/auth/register` e o login em `POST /api/v1/auth/login`. O login devolve um access token (válido por 15 min) e um refresh token, que também vai num cookie HttpOnly. Nas rotas protegidas, envie o header `Authorization: Bearer <token>`.
 
-## 📚 Endpoints
+Existem três papéis:
+
+- `TRAINER`: padrão de quem se cadastra; mexe no próprio time e nos próprios dados.
+- `GYM_LEADER`: também gerencia o catálogo de Pokémons e pode promover treinadores.
+- `ADMIN`: acesso total, e é o único que pode dar ou tirar o papel de ADMIN.
+
+## Rotas
 
 | Método | Rota | Acesso |
 | --- | --- | --- |
-| `POST` | `/api/v1/auth/register` | Público |
-| `POST` | `/api/v1/auth/login` | Público (5 tentativas a cada 5 min) |
-| `POST` | `/api/v1/auth/refresh-token` | Cookie/refresh token |
-| `POST` | `/api/v1/auth/logout` | Autenticado |
-| `GET` | `/api/v1/auth/me` | Autenticado |
-| `GET` | `/api/v1/me/team` | Autenticado |
-| `POST` | `/api/v1/me/team/catch` | Autenticado |
-| `DELETE` | `/api/v1/me/team/:captureId` | Dono da captura ou ADMIN |
-| `GET` | `/api/v1/pokemons` (`?type=`, `?minLevel=`, `?maxLevel=`) | Público |
-| `GET` | `/api/v1/pokemons/search?name=` / `/count` / `/:id` | Público |
-| `POST` / `PUT` / `PATCH` / `DELETE` | `/api/v1/pokemons...` | GYM_LEADER ou ADMIN |
-| `GET` | `/api/v1/trainers`, `/search`, `/:id` | Público |
-| `POST` | `/api/v1/trainers` | GYM_LEADER ou ADMIN |
-| `PUT` | `/api/v1/trainers/:id` | Próprio treinador ou ADMIN |
-| `PATCH` | `/api/v1/trainers/:id/role` | GYM_LEADER ou ADMIN |
-| `POST` | `/api/v1/trainers/:trainerId/captures` | Próprio treinador ou ADMIN |
-| `GET` | `/api/v1/trainers/:trainerId/team` | Público |
-| `GET` | `/api/v1/pokeapi/pokemons/:idOrName` | Público |
-| `GET` | `/health` | Público |
+| POST | `/api/v1/auth/register` | público |
+| POST | `/api/v1/auth/login` | público (limite de 5 tentativas a cada 5 min) |
+| POST | `/api/v1/auth/refresh-token` | refresh token |
+| POST | `/api/v1/auth/logout` | logado |
+| GET | `/api/v1/auth/me` | logado |
+| GET | `/api/v1/me/team` | logado |
+| POST | `/api/v1/me/team/catch` | logado |
+| DELETE | `/api/v1/me/team/:captureId` | dono da captura ou ADMIN |
+| GET | `/api/v1/pokemons`, `/search`, `/count`, `/:id` | público |
+| POST, PUT, PATCH, DELETE | `/api/v1/pokemons/...` | GYM_LEADER ou ADMIN |
+| GET | `/api/v1/trainers`, `/search`, `/:id` | público |
+| POST | `/api/v1/trainers` | GYM_LEADER ou ADMIN |
+| PUT | `/api/v1/trainers/:id` | o próprio treinador ou ADMIN |
+| PATCH | `/api/v1/trainers/:id/role` | GYM_LEADER ou ADMIN |
+| POST | `/api/v1/trainers/:trainerId/captures` | o próprio treinador ou ADMIN |
+| GET | `/api/v1/trainers/:trainerId/team` | público |
+| GET | `/api/v1/pokeapi/pokemons/:idOrName` | público |
+| GET | `/health` | público |
 
-## 🐳 Produção
+## Produção
+
+O `Dockerfile` usa build em três estágios e roda com o usuário `node`. Ao iniciar, o container aplica as migrations e, ao receber SIGTERM, encerra as conexões antes de sair. Para simular produção localmente:
 
 ```bash
-docker build -t pokemanager-api:prod .                       # imagem multi-stage (~150 MB comprimida)
-docker compose -f docker-compose.prod.yml up --build -d       # simulação local de produção
+docker compose -f docker-compose.prod.yml up --build -d
 ```
-
-O container roda como usuário `node` (não-root), aplica as migrations (`prisma migrate deploy`) ao iniciar e encerra com segurança ao receber `SIGTERM` (graceful shutdown).
