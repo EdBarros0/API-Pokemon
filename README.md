@@ -91,3 +91,9 @@ O `Dockerfile` usa build em três estágios e roda com o usuário `node`. Ao ini
 ```bash
 docker compose -f docker-compose.prod.yml up --build -d
 ```
+
+O deploy é feito no Render pelo `render.yaml`, que cria a API e o banco. No painel: New > Blueprint, escolher o repositório e confirmar. Cada push na `main` gera um novo deploy. O `JWT_SECRET` é gerado pelo próprio Render. O admin é criado rodando o seed uma vez, com a URL externa do banco:
+
+```bash
+DATABASE_URL="<External Database URL>" ADMIN_PASSWORD="<senha>" npm run db:seed
+```
