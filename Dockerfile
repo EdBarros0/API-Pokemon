@@ -1,53 +1,50 @@
-# ==========================================
-# Estágio 1: Build (Compilação do TypeScript)
-# ==========================================
-FROM node:26-alpine AS builder
+# ==============================================================================
+# ESTÁGIO 1: Dependências de Produção (deps)
+# ==============================================================================
+FROM node:22-alpine AS deps
+WORKDIR /app
+# OpenSSL é exigido pelos motores nativos do Prisma no Alpine Linux
+RUN apk add --no-cache openssl
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev && npm cache clean --force
 
-WORKDIR /usr/src/app
-
-# Copia os arquivos de dependências
-COPY package*.json ./
-
-# Instala todas as dependências (incluindo devDependencies para compilar)
+# ==============================================================================
+# ESTÁGIO 2: Compilação e Geração de Artefatos (builder)
+# ==============================================================================
+FROM node:22-alpine AS builder
+WORKDIR /app
+RUN apk add --no-cache openssl
+COPY package.json package-lock.json ./
 RUN npm ci
+COPY tsconfig.json tsconfig.build.json ./
+COPY scripts ./scripts
+COPY prisma ./prisma
+COPY src ./src
+# Gera o Prisma Client (motor musl para o Alpine) e compila TS -> JS em dist/
+RUN npx prisma generate && npm run build
 
-# Copia o código-fonte e configurações
-COPY . .
-
-# Gera o Prisma Client dentro do container antes de compilar
-RUN npx prisma generate
-
-# Gera os arquivos compilados em JavaScript na pasta /dist
-RUN npm run build
-
-# ==========================================
-# Estágio 2: Runner (Ambiente de Execução)
-# ==========================================
-FROM node:26-alpine AS runner
-
-WORKDIR /usr/src/app
-
+# ==============================================================================
+# ESTÁGIO 3: Imagem Final de Execução (runner)
+# ==============================================================================
+FROM node:22-alpine AS runner
+WORKDIR /app
 ENV NODE_ENV=production
+ENV PORT=3333
+RUN apk add --no-cache openssl
 
-# Copia apenas os arquivos de manifesto de pacotes
-COPY package*.json ./
+# Apenas o necessário, já pertencente ao usuário não-root "node"
+COPY --chown=node:node --from=deps /app/node_modules ./node_modules
+COPY --chown=node:node --from=builder /app/dist ./dist
+COPY --chown=node:node --from=builder /app/prisma ./prisma
+COPY --chown=node:node package.json ./
 
-# Instala APENAS as dependências de produção para reduzir o tamanho da imagem
-RUN npm ci --only=production
+USER node
 
-# Copia a pasta /dist gerada no estágio de build
-COPY --from=builder /usr/src/app/dist ./dist
+EXPOSE 3333
 
-# Traz os arquivos do schema e das migrations para o runner
-COPY --from=builder /usr/src/app/prisma ./prisma
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+  CMD wget -qO- http://localhost:3333/health || exit 1
 
-# Copia os artefatos gerados pelo Prisma e o código compilado em JS
-COPY --from=builder /usr/src/app/node_modules/.prisma ./node_modules/.prisma
-COPY --from=builder /usr/src/app/node_modules/@prisma/client ./node_modules/@prisma/client
-COPY --from=builder /usr/src/app/src/generated/prisma/*.so.node ./dist/generated/prisma/
-
-# Expõe a porta onde o Express escuta
-EXPOSE 3000
-
-# Comando para subir o servidor em produção
-CMD ["node", "dist/main/server.js"]
+# Aplica as migrations pendentes e inicia o servidor compilado.
+# "exec" faz o Node virar o PID 1 e receber o SIGTERM (graceful shutdown).
+CMD ["sh", "-c", "npx prisma migrate deploy && exec node dist/main/server.js"]

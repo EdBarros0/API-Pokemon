@@ -1,8 +1,12 @@
 node_modules
 dist
-.env
-npm-debug.log
-Dockerfile
-docker-compose.yml
+coverage
+src/generated
 .git
-.gitignore
+.github
+.env
+.env.*
+!.env.example
+tests
+docs
+*.md
