@@ -10,6 +10,9 @@ import { corsOptions } from '@infrastructure/http/config/cors-options';
 import { apiRateLimiter, authRateLimiter } from '@infrastructure/http/middlewares/rate-limiter';
 import { sanitizeRequest } from '@infrastructure/http/middlewares/sanitize-request';
 import { errorHandler } from '@infrastructure/http/middlewares/errorHandler';
+import pinoHttp from 'pino-http';
+import { logger } from '@infrastructure/observability/logger';
+import { makeHealthRoutes } from '@infrastructure/http/routes/healthRoutes';
 import { makePokemonRoutes } from '@infrastructure/http/routes/pokemonRoutes';
 import { makeTrainerRoutes } from '@infrastructure/http/routes/trainerRoutes';
 import { makePokeAPIRoutes } from '@infrastructure/http/routes/pokeAPIRoutes';
@@ -35,6 +38,17 @@ if (env.NODE_ENV === 'production') {
 // 1-2. Cabeçalhos de segurança e política de origem
 app.use(helmet(helmetOptions));
 app.use(cors(corsOptions));
+
+// Logs HTTP estruturados (método, status, responseTime), sem poluir com o /health
+app.use(
+  pinoHttp({
+    logger,
+    autoLogging: { ignore: (req) => req.url === '/health' },
+  }),
+);
+
+// Healthcheck antes do rate limit: o Render consulta essa rota com frequência
+app.use(makeHealthRoutes());
 
 // 3. Limitador global de requisições
 app.use('/api', apiRateLimiter);

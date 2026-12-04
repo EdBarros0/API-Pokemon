@@ -180,3 +180,10 @@ describe('Blindagem OWASP e RBAC', () => {
     }
   });
 });
+
+describe('Observabilidade', () => {
+  it('GET /health confirma API e banco conectados', async () => {
+    const response = await request(app).get('/health').expect(200);
+    expect(response.body).toMatchObject({ status: 'healthy', database: 'connected' });
+  });
+});
