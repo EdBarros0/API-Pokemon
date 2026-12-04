@@ -1,125 +1,126 @@
-# PokéManager API
+# 🎮 PokéManager API
 
-API REST para cadastro e gerenciamento de Pokémons, desenvolvida em TypeScript e Express. Os dados são armazenados em memória e são reiniciados quando o servidor é reiniciado.
+![CI Workflow](https://img.shields.io/github/actions/workflow/status/EdBarros0/API-Pokemon/ci.yml?branch=main)
+![Node.js](https://img.shields.io/badge/Node.js-22-green?logo=nodedotjs)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?logo=typescript)
+![Coverage](https://img.shields.io/badge/coverage-100%25-brightgreen)
 
-## Tecnologias
+API RESTful para gerenciamento de Treinadores e Pokémons, construída com Clean Architecture ao longo da disciplina de **Desenvolvimento de APIs Modernas**. Ela integra os dados oficiais da [PokéAPI](https://pokeapi.co) e permite que cada treinador monte um time de até 6 Pokémons.
 
-- Node.js e TypeScript
-- Express 5
-- Swagger / OpenAPI
-- Repositório em memória
+🔗 **URL de Produção:** _(preencher após o deploy no Render)_
+📖 **Documentação Swagger:** `<URL de produção>/api/docs`
+🩺 **Healthcheck:** `<URL de produção>/health`
 
-## Requisitos
+## 🛠️ Tecnologias Utilizadas
 
-- Node.js e npm instalados
+- Node.js 22 e TypeScript (strict)
+- Express 5 com Clean Architecture (domain, application, infrastructure, main)
+- Prisma ORM e PostgreSQL
+- Zod (validação de payloads e do `.env`)
+- JWT, bcrypt, Helmet, CORS e Rate Limiting
+- Jest, Supertest e nock
+- Pino (logs estruturados)
+- Docker multi-stage e Docker Compose
+- GitHub Actions (CI)
 
-## Instalação e execução
+## 🚀 Como Executar o Projeto Localmente
 
-Na raiz do projeto, instale as dependências e inicie o servidor:
+### Pré-requisitos
+
+- Docker e Docker Compose
+- Node.js 22+ e npm (para desenvolvimento e testes)
+
+### Opção 1: tudo via Docker
+
+```bash
+# 1. Clone o repositório
+git clone https://github.com/EdBarros0/API-Pokemon.git
+cd API-Pokemon
+
+# 2. Configure as variáveis de ambiente e gere um JWT_SECRET
+cp .env.example .env
+#    edite o .env e preencha JWT_SECRET (openssl rand -hex 32) e ADMIN_PASSWORD
+
+# 3. Suba a API e o banco de dados
+docker compose up -d
+
+# 4. Acesse a documentação
+#    http://localhost:3333/api/docs
+```
+
+### Opção 2: API local + banco no Docker (desenvolvimento)
 
 ```bash
 npm install
-npm run run-dev
+docker compose up -d postgres
+npx prisma migrate dev     # aplica as migrations
+npm run db:seed            # cria o primeiro ADMIN (ADMIN_EMAIL / ADMIN_PASSWORD do .env)
+npm run run-dev            # http://localhost:3333
 ```
 
-A API ficará disponível em `http://localhost:3000`. A documentação Swagger pode ser acessada em `http://localhost:3000/api/docs`.
+> Se a porta 5432 já estiver em uso por um Postgres local, defina `POSTGRES_PORT=5433` no `.env` e ajuste a `DATABASE_URL`.
 
-Para verificar os tipos TypeScript:
+## 🧪 Testes
 
 ```bash
-npm run typecheck
+npm run test:unit         # testes unitários (sem banco, em milissegundos)
+npm run test:integration  # testes HTTP com Supertest no banco de teste (.env.test)
+npm run test:coverage     # suíte completa com relatório em coverage/lcov-report/index.html
 ```
 
-O projeto não possui um script automatizado de testes configurado. Os cenários HTTP podem ser exercitados manualmente com Bruno, cURL ou pela interface Swagger.
+O banco de teste (`manager_test`) precisa existir no Postgres do Docker:
 
-## Endpoints
+```bash
+docker exec -it manager_postgres createdb -U manager manager_test
+```
 
-| Método | Rota | Descrição |
+## ✅ Qualidade
+
+```bash
+npm run lint        # ESLint + Prettier (zero warnings)
+npm run typecheck   # tsc --noEmit
+npm run build       # compila para dist/
+```
+
+## 🔐 Autenticação e papéis
+
+| Papel | Permissões |
+| --- | --- |
+| `TRAINER` | Papel padrão do autocadastro. Gerencia o próprio time e os próprios dados. |
+| `GYM_LEADER` | Gerencia o catálogo de Pokémons e promove treinadores (exceto a ADMIN). |
+| `ADMIN` | Acesso total: concede ou remove ADMIN e solta Pokémons de qualquer treinador. |
+
+Fluxo: `POST /api/v1/auth/register` → `POST /api/v1/auth/login` (devolve o `accessToken`, com validade de 15 min, e o `refreshToken`, também gravado em cookie HttpOnly) → envie `Authorization: Bearer <accessToken>` nas rotas protegidas → `POST /api/v1/auth/refresh-token` para renovar → `POST /api/v1/auth/logout` para encerrar.
+
+## 📚 Endpoints
+
+| Método | Rota | Acesso |
 | --- | --- | --- |
-| `GET` | `/api/v1/pokemons` | Lista os Pokémons |
-| `GET` | `/api/v1/pokemons?type=Electric` | Filtra por tipo |
-| `GET` | `/api/v1/pokemons/:id` | Busca por ID |
-| `POST` | `/api/v1/pokemons` | Cadastra um Pokémon |
-| `PUT` | `/api/v1/pokemons/:id` | Atualiza um Pokémon |
-| `DELETE` | `/api/v1/pokemons/:id` | Remove um Pokémon |
+| `POST` | `/api/v1/auth/register` | Público |
+| `POST` | `/api/v1/auth/login` | Público (5 tentativas a cada 5 min) |
+| `POST` | `/api/v1/auth/refresh-token` | Cookie/refresh token |
+| `POST` | `/api/v1/auth/logout` | Autenticado |
+| `GET` | `/api/v1/auth/me` | Autenticado |
+| `GET` | `/api/v1/me/team` | Autenticado |
+| `POST` | `/api/v1/me/team/catch` | Autenticado |
+| `DELETE` | `/api/v1/me/team/:captureId` | Dono da captura ou ADMIN |
+| `GET` | `/api/v1/pokemons` (`?type=`, `?minLevel=`, `?maxLevel=`) | Público |
+| `GET` | `/api/v1/pokemons/search?name=` / `/count` / `/:id` | Público |
+| `POST` / `PUT` / `PATCH` / `DELETE` | `/api/v1/pokemons...` | GYM_LEADER ou ADMIN |
+| `GET` | `/api/v1/trainers`, `/search`, `/:id` | Público |
+| `POST` | `/api/v1/trainers` | GYM_LEADER ou ADMIN |
+| `PUT` | `/api/v1/trainers/:id` | Próprio treinador ou ADMIN |
+| `PATCH` | `/api/v1/trainers/:id/role` | GYM_LEADER ou ADMIN |
+| `POST` | `/api/v1/trainers/:trainerId/captures` | Próprio treinador ou ADMIN |
+| `GET` | `/api/v1/trainers/:trainerId/team` | Público |
+| `GET` | `/api/v1/pokeapi/pokemons/:idOrName` | Público |
+| `GET` | `/health` | Público |
 
-## Exemplos
+## 🐳 Produção
 
-### Cadastrar um Pokémon
-
-```http
-POST /api/v1/pokemons
-Content-Type: application/json
+```bash
+docker build -t pokemanager-api:prod .                       # imagem multi-stage (~150 MB comprimida)
+docker compose -f docker-compose.prod.yml up --build -d       # simulação local de produção
 ```
 
-Corpo:
-
-```json
-{
-  "id": "25",
-  "name": "Pikachu",
-  "type": "Electric",
-  "hp": 35,
-  "attack": 55,
-  "defense": 40
-}
-```
-
-Resposta `201 Created`:
-
-```json
-{
-  "message": "Pokémon criado com sucesso.",
-  "data": {
-    "id": "25",
-    "name": "Pikachu",
-    "type": "Electric",
-    "hp": 35,
-    "attack": 55,
-    "defense": 40
-  }
-}
-```
-
-### Erros de domínio
-
-Ao cadastrar novamente um ID já existente, a API responde `409 Conflict`:
-
-```json
-{
-  "status": "error",
-  "statusCode": 409,
-  "message": "Já existe um Pokémon cadastrado com este ID."
-}
-```
-
-Ao buscar um ID inexistente, a API responde `404 Not Found`:
-
-```json
-{
-  "status": "error",
-  "statusCode": 404,
-  "message": "Pokémon não encontrado na base de dados."
-}
-```
-
-Erros inesperados retornam `500` com uma mensagem genérica, sem expor detalhes internos.
-
-## Testes manuais com Bruno
-
-Com o servidor em execução, configure a base URL no Bruno como `http://localhost:3000` e valide estes cenários:
-
-1. Envie o exemplo de cadastro para `POST /api/v1/pokemons`; confirme `201`.
-2. Envie o mesmo cadastro novamente; confirme `409` e a resposta de conflito acima.
-3. Consulte `GET /api/v1/pokemons/id-inexistente`; confirme `404` e a resposta de não encontrado acima.
-4. Consulte `GET /api/v1/pokemons` para conferir os registros criados durante a execução atual do servidor.
-
-## Status HTTP
-
-- `200 OK`: consulta ou atualização concluída.
-- `201 Created`: Pokémon cadastrado.
-- `204 No Content`: Pokémon removido.
-- `400 Bad Request`: dados inválidos no corpo da atualização.
-- `404 Not Found`: Pokémon não encontrado.
-- `409 Conflict`: ID já cadastrado.
-- `500 Internal Server Error`: falha inesperada.
+O container roda como usuário `node` (não-root), aplica as migrations (`prisma migrate deploy`) ao iniciar e encerra com segurança ao receber `SIGTERM` (graceful shutdown).
