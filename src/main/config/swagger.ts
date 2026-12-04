@@ -16,7 +16,8 @@ export const swaggerSpec = swaggerJSDoc({
     info: {
       title: 'PokéManager API',
       version: '1.0.0',
-      description: 'API REST para gerenciamento de Pokémons.',
+      description:
+        'API REST para gerenciamento de Pokémons. Rotas protegidas exigem o header Authorization: Bearer <accessToken>, obtido em POST /api/v1/auth/login.',
     },
     servers: [
       {
@@ -25,7 +26,80 @@ export const swaggerSpec = swaggerJSDoc({
       },
     ],
     components: {
+      securitySchemes: {
+        bearerAuth: {
+          type: 'http',
+          scheme: 'bearer',
+          bearerFormat: 'JWT',
+        },
+      },
       schemas: {
+        RegisterTrainer: {
+          type: 'object',
+          required: ['name', 'email', 'city', 'password'],
+          properties: {
+            name: { type: 'string', minLength: 3, example: 'Ash Ketchum' },
+            email: { type: 'string', format: 'email', example: 'ash@pokemanager.com' },
+            city: { type: 'string', example: 'Pallet' },
+            password: { type: 'string', minLength: 8, maxLength: 72, example: 'pikachu123' },
+          },
+        },
+        Login: {
+          type: 'object',
+          required: ['email', 'password'],
+          properties: {
+            email: { type: 'string', format: 'email', example: 'ash@pokemanager.com' },
+            password: { type: 'string', example: 'pikachu123' },
+          },
+        },
+        TrainerProfile: {
+          type: 'object',
+          properties: {
+            id: { type: 'string', format: 'uuid' },
+            name: { type: 'string', example: 'Ash Ketchum' },
+            email: { type: 'string', format: 'email', example: 'ash@pokemanager.com' },
+            city: { type: 'string', example: 'Pallet' },
+            role: { type: 'string', enum: ['TRAINER', 'GYM_LEADER', 'ADMIN'] },
+            createdAt: { type: 'string', format: 'date-time' },
+          },
+        },
+        AuthTokensResponse: {
+          type: 'object',
+          properties: {
+            message: { type: 'string' },
+            data: {
+              type: 'object',
+              properties: {
+                tokenType: { type: 'string', example: 'Bearer' },
+                accessToken: { type: 'string' },
+                expiresIn: { type: 'string', example: '15m' },
+                refreshToken: { type: 'string' },
+                trainer: { $ref: '#/components/schemas/TrainerProfile' },
+              },
+            },
+          },
+        },
+        CatchPokemon: {
+          type: 'object',
+          required: ['name'],
+          properties: {
+            name: { type: 'string', example: 'pikachu' },
+            nickname: { type: 'string', maxLength: 50, example: 'Pika' },
+            level: { type: 'integer', minimum: 1, maximum: 100, default: 1 },
+          },
+        },
+        Capture: {
+          type: 'object',
+          properties: {
+            id: { type: 'string', format: 'uuid' },
+            trainerId: { type: 'string', format: 'uuid' },
+            pokemonId: { type: 'string', example: '25' },
+            nickname: { type: 'string', nullable: true },
+            level: { type: 'integer', example: 1 },
+            capturedAt: { type: 'string', format: 'date-time' },
+            pokemon: { $ref: '#/components/schemas/Pokemon' },
+          },
+        },
         CreatePokemon: {
           type: 'object',
           required: ['name'],

@@ -12,6 +12,9 @@
  *     tags:
  *       - Trainers
  *     summary: Cadastra um treinador
+ *     description: Cadastro administrativo (sem senha). Requer papel GYM_LEADER ou ADMIN. Para autocadastro com login use POST /api/v1/auth/register.
+ *     security:
+ *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -34,6 +37,10 @@
  *                 type: string
  *                 example: Pallet
  *     responses:
+ *       401:
+ *         description: Não autenticado
+ *       403:
+ *         description: Papel sem permissão
  *       201:
  *         description: Treinador cadastrado
  *       400:
@@ -79,6 +86,9 @@
  *     tags:
  *       - Trainers
  *     summary: Atualiza um treinador
+ *     description: Permitido ao próprio treinador ou a um ADMIN.
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -107,6 +117,10 @@
  *                 type: string
  *                 example: Pallet
  *     responses:
+ *       401:
+ *         description: Não autenticado
+ *       403:
+ *         description: Papel sem permissão
  *       200:
  *         description: Treinador atualizado
  *       400:
@@ -114,9 +128,10 @@
  *       404:
  *         description: Treinador não encontrado
  */
-import { Router } from 'express';
+import { Router, type RequestHandler } from 'express';
 import type { TrainerController } from '@infrastructure/http/controllers/TrainerController';
 import { validateRequest } from '@infrastructure/http/middlewares/validate-request';
+import { ensureRole, ensureSelfOrRole } from '@infrastructure/http/middlewares/ensure-role';
 import {
   createTrainerSchema,
   getTrainerByIdSchema,
@@ -124,7 +139,10 @@ import {
   updateTrainerSchema,
 } from '@infrastructure/http/schemas/trainer-schemas';
 
-export function makeTrainerRoutes(controller: TrainerController): Router {
+export function makeTrainerRoutes(
+  controller: TrainerController,
+  ensureAuthenticated: RequestHandler,
+): Router {
   const router = Router();
 
   router.get('/', controller.list);
@@ -138,13 +156,19 @@ export function makeTrainerRoutes(controller: TrainerController): Router {
     validateRequest({ params: getTrainerByIdSchema }),
     controller.getById,
   );
+  // Entrega 3: cadastro administrativo restrito a GYM_LEADER/ADMIN.
   router.post(
     '/',
+    ensureAuthenticated,
+    ensureRole(['GYM_LEADER', 'ADMIN']),
     validateRequest({ body: createTrainerSchema }),
     controller.create,
   );
+  // Entrega 3: só o próprio treinador ou um ADMIN altera os dados.
   router.put(
     '/:id',
+    ensureAuthenticated,
+    ensureSelfOrRole('id', ['ADMIN']),
     validateRequest({
       params: getTrainerByIdSchema,
       body: updateTrainerSchema,

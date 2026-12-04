@@ -47,7 +47,20 @@ export const errorHandler = (
     });
   }
 
-  // 4. Erros Desconhecidos ou Críticos de Sistema (500 Internal Server Error)
+  // 4. Erros do parser de JSON (Entrega 3): corpo malformado (400) ou acima do
+  // limite de 10kb (413) chegam aqui com status 4xx e não devem virar 500.
+  const httpError = error as Error & { status?: number; expose?: boolean; type?: string };
+  if (httpError.expose && httpError.status && httpError.status >= 400 && httpError.status < 500) {
+    return res.status(httpError.status).json({
+      status: 'error',
+      message:
+        httpError.type === 'entity.too.large'
+          ? 'O corpo da requisição excede o limite permitido'
+          : 'Corpo da requisição inválido',
+    });
+  }
+
+  // 5. Erros Desconhecidos ou Críticos de Sistema (500 Internal Server Error)
   console.error('💥 [Unhandled System Error]:', error);
 
   return res.status(500).json({

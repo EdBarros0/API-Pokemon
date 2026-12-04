@@ -34,6 +34,9 @@
  *     tags:
  *       - Pokemons
  *     summary: Cria um Pokémon
+ *     description: Requer papel GYM_LEADER ou ADMIN.
+ *     security:
+ *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -41,6 +44,10 @@
  *           schema:
  *             $ref: "#/components/schemas/CreatePokemon"
  *     responses:
+ *       401:
+ *         description: Não autenticado
+ *       403:
+ *         description: Papel sem permissão
  *       201:
  *         description: Pokémon criado
  *       400:
@@ -99,6 +106,9 @@
  *     tags:
  *       - Pokemons
  *     summary: Atualiza um Pokémon
+ *     description: Requer papel GYM_LEADER ou ADMIN.
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -112,6 +122,10 @@
  *           schema:
  *             $ref: "#/components/schemas/CreatePokemon"
  *     responses:
+ *       401:
+ *         description: Não autenticado
+ *       403:
+ *         description: Papel sem permissão
  *       200:
  *         description: Pokémon atualizado
  *       400:
@@ -122,6 +136,9 @@
  *     tags:
  *       - Pokemons
  *     summary: Remove um Pokémon
+ *     description: Requer papel GYM_LEADER ou ADMIN.
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -129,6 +146,10 @@
  *         schema:
  *           type: string
  *     responses:
+ *       401:
+ *         description: Não autenticado
+ *       403:
+ *         description: Papel sem permissão
  *       204:
  *         description: Pokémon removido
  *       404:
@@ -139,6 +160,9 @@
  *     tags:
  *       - Pokemons
  *     summary: Atualiza o nível de um Pokémon
+ *     description: Requer papel GYM_LEADER ou ADMIN.
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -158,6 +182,10 @@
  *                 type: integer
  *                 example: 10
  *     responses:
+ *       401:
+ *         description: Não autenticado
+ *       403:
+ *         description: Papel sem permissão
  *       200:
  *         description: Nível atualizado
  *       400:
@@ -165,9 +193,10 @@
  *       404:
  *         description: Pokémon não encontrado
  */
-import { Router } from 'express';
+import { Router, type RequestHandler } from 'express';
 import type { PokemonController } from '@infrastructure/http/controllers/PokemonController';
 import { validateRequest } from '@infrastructure/http/middlewares/validate-request';
+import { ensureRole } from '@infrastructure/http/middlewares/ensure-role';
 import {
   createPokemonSchema,
   listPokemonsQuerySchema,
@@ -177,8 +206,13 @@ import {
   updatePokemonSchema,
 } from '@infrastructure/http/schemas/pokemon-schemas';
 
-export function makePokemonRoutes(controller: PokemonController): Router {
+export function makePokemonRoutes(
+  controller: PokemonController,
+  ensureAuthenticated: RequestHandler,
+): Router {
   const router = Router();
+  // Entrega 3: escrita no catálogo exige login com papel GYM_LEADER ou ADMIN.
+  const canManageCatalog = [ensureAuthenticated, ensureRole(['GYM_LEADER', 'ADMIN'])];
 
   router.get('/', validateRequest({ query: listPokemonsQuerySchema }), controller.list);
   router.get('/search', validateRequest({ query: searchPokemonsQuerySchema }), controller.searchByName);
@@ -186,16 +220,18 @@ export function makePokemonRoutes(controller: PokemonController): Router {
   router.get('/:id', validateRequest({ params: pokemonIdParamsSchema }), controller.getById);
   router.patch(
     '/:id/level',
+    ...canManageCatalog,
     validateRequest({ params: pokemonIdParamsSchema, body: updatePokemonLevelSchema }),
     controller.updateLevel,
   );
-  router.post('/', validateRequest({ body: createPokemonSchema }), controller.create);
+  router.post('/', ...canManageCatalog, validateRequest({ body: createPokemonSchema }), controller.create);
   router.put(
     '/:id',
+    ...canManageCatalog,
     validateRequest({ params: pokemonIdParamsSchema, body: updatePokemonSchema }),
     controller.update,
   );
-  router.delete('/:id', validateRequest({ params: pokemonIdParamsSchema }), controller.delete);
+  router.delete('/:id', ...canManageCatalog, validateRequest({ params: pokemonIdParamsSchema }), controller.delete);
 
   return router;
 }
