@@ -4,7 +4,7 @@
 
 API REST para cadastrar treinadores e montar times de Pokémon (até 6 por treinador), usando os dados oficiais da [PokéAPI](https://pokeapi.co). O projeto foi feito em etapas ao longo da disciplina e segue Clean Architecture.
 
-Produção: ainda não publicada.
+Produção: https://pokemanager-api-fofp.onrender.com (documentação em [/api/docs](https://pokemanager-api-fofp.onrender.com/api/docs)). Está no plano gratuito do Render, então a primeira requisição depois de um tempo parado pode levar uns 50 segundos.
 
 ## Stack
 
@@ -63,26 +63,26 @@ Existem três papéis:
 
 ## Rotas
 
-| Método | Rota | Acesso |
-| --- | --- | --- |
-| POST | `/api/v1/auth/register` | público |
-| POST | `/api/v1/auth/login` | público (limite de 5 tentativas a cada 5 min) |
-| POST | `/api/v1/auth/refresh-token` | refresh token |
-| POST | `/api/v1/auth/logout` | logado |
-| GET | `/api/v1/auth/me` | logado |
-| GET | `/api/v1/me/team` | logado |
-| POST | `/api/v1/me/team/catch` | logado |
-| DELETE | `/api/v1/me/team/:captureId` | dono da captura ou ADMIN |
-| GET | `/api/v1/pokemons`, `/search`, `/count`, `/:id` | público |
-| POST, PUT, PATCH, DELETE | `/api/v1/pokemons/...` | GYM_LEADER ou ADMIN |
-| GET | `/api/v1/trainers`, `/search`, `/:id` | público |
-| POST | `/api/v1/trainers` | GYM_LEADER ou ADMIN |
-| PUT | `/api/v1/trainers/:id` | o próprio treinador ou ADMIN |
-| PATCH | `/api/v1/trainers/:id/role` | GYM_LEADER ou ADMIN |
-| POST | `/api/v1/trainers/:trainerId/captures` | o próprio treinador ou ADMIN |
-| GET | `/api/v1/trainers/:trainerId/team` | público |
-| GET | `/api/v1/pokeapi/pokemons/:idOrName` | público |
-| GET | `/health` | público |
+| Método                   | Rota                                            | Acesso                                        |
+| ------------------------ | ----------------------------------------------- | --------------------------------------------- |
+| POST                     | `/api/v1/auth/register`                         | público                                       |
+| POST                     | `/api/v1/auth/login`                            | público (limite de 5 tentativas a cada 5 min) |
+| POST                     | `/api/v1/auth/refresh-token`                    | refresh token                                 |
+| POST                     | `/api/v1/auth/logout`                           | logado                                        |
+| GET                      | `/api/v1/auth/me`                               | logado                                        |
+| GET                      | `/api/v1/me/team`                               | logado                                        |
+| POST                     | `/api/v1/me/team/catch`                         | logado                                        |
+| DELETE                   | `/api/v1/me/team/:captureId`                    | dono da captura ou ADMIN                      |
+| GET                      | `/api/v1/pokemons`, `/search`, `/count`, `/:id` | público                                       |
+| POST, PUT, PATCH, DELETE | `/api/v1/pokemons/...`                          | GYM_LEADER ou ADMIN                           |
+| GET                      | `/api/v1/trainers`, `/search`, `/:id`           | público                                       |
+| POST                     | `/api/v1/trainers`                              | GYM_LEADER ou ADMIN                           |
+| PUT                      | `/api/v1/trainers/:id`                          | o próprio treinador ou ADMIN                  |
+| PATCH                    | `/api/v1/trainers/:id/role`                     | GYM_LEADER ou ADMIN                           |
+| POST                     | `/api/v1/trainers/:trainerId/captures`          | o próprio treinador ou ADMIN                  |
+| GET                      | `/api/v1/trainers/:trainerId/team`              | público                                       |
+| GET                      | `/api/v1/pokeapi/pokemons/:idOrName`            | público                                       |
+| GET                      | `/health`                                       | público                                       |
 
 ## Produção
 
