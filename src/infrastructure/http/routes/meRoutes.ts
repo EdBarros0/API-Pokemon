@@ -82,7 +82,10 @@ import {
   catchPokemonSchema,
 } from '@infrastructure/http/schemas/team-schemas';
 
-export function makeMeRoutes(controller: TeamController, ensureAuthenticated: RequestHandler): Router {
+export function makeMeRoutes(
+  controller: TeamController,
+  ensureAuthenticated: RequestHandler,
+): Router {
   const router = Router();
 
   // Todas as rotas /me exigem um treinador autenticado.

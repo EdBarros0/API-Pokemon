@@ -10,10 +10,7 @@ const trainerFields = {
     .trim()
     .email('Formato de e-mail inválido')
     .toLowerCase(),
-  city: z
-    .string({ error: 'A cidade é obrigatória' })
-    .trim()
-    .min(2, 'A cidade é obrigatória'),
+  city: z.string({ error: 'A cidade é obrigatória' }).trim().min(2, 'A cidade é obrigatória'),
 };
 
 export const createTrainerSchema = z.object(trainerFields);

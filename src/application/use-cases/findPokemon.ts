@@ -1,8 +1,5 @@
 import { NotFoundError } from '@domain/errors/not-found-error';
-import type {
-  PokemonDetails,
-  PokemonGateway,
-} from '@domain/gateways/pokemons-gateway';
+import type { PokemonDetails, PokemonGateway } from '@domain/gateways/pokemons-gateway';
 
 export class FindPokemonUseCase {
   constructor(private readonly pokemonGateway: PokemonGateway) {}

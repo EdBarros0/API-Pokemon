@@ -22,20 +22,13 @@ export function makePokemonExternalGateway(): PokemonExternalGateway {
 
 export function makePokemonController(): PokemonController {
   const listPokemonsUseCase = new ListPokemonsUseCase(pokemonRepository);
-  const searchPokemonsByNameUseCase = new SearchPokemonsByNameUseCase(
-    pokemonRepository,
-  );
+  const searchPokemonsByNameUseCase = new SearchPokemonsByNameUseCase(pokemonRepository);
   const countPokemonsUseCase = new CountPokemonsUseCase(pokemonRepository);
   const getPokemonByIdUseCase = new GetPokemonByIdUseCase(pokemonRepository);
   const pokemonExternalGateway = makePokemonExternalGateway();
-  const createPokemonUseCase = new CreatePokemonUseCase(
-    pokemonRepository,
-    pokemonExternalGateway,
-  );
+  const createPokemonUseCase = new CreatePokemonUseCase(pokemonRepository, pokemonExternalGateway);
   const updatePokemonUseCase = new UpdatePokemonUseCase(pokemonRepository);
-  const updatePokemonLevelUseCase = new UpdatePokemonLevelUseCase(
-    pokemonRepository,
-  );
+  const updatePokemonLevelUseCase = new UpdatePokemonLevelUseCase(pokemonRepository);
   const deletePokemonUseCase = new DeletePokemonUseCase(pokemonRepository);
 
   return new PokemonController(

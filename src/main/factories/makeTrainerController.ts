@@ -13,9 +13,7 @@ export function makeTrainerController(): TrainerController {
   const getTrainerByIdUseCase = new GetTrainerByIdUseCase(trainerRepository);
   const createTrainerUseCase = new CreateTrainerUseCase(trainerRepository);
   const updateTrainerUseCase = new UpdateTrainerUseCase(trainerRepository);
-  const searchTrainersByNameUseCase = new SearchTrainersByNameUseCase(
-    trainerRepository,
-  );
+  const searchTrainersByNameUseCase = new SearchTrainersByNameUseCase(trainerRepository);
 
   return new TrainerController(
     listTrainersUseCase,

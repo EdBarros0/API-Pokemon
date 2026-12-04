@@ -3,7 +3,9 @@
   "compilerOptions": {
     "esModuleInterop": true,
     // File Layout
-    "rootDir": "./src",
+    // rootDir "." permite que o editor e o typecheck enxerguem tests/;
+    // o build usa tsconfig.build.json, que volta o rootDir para ./src.
+    "rootDir": ".",
     "outDir": "./dist",
 
     // Environment Settings
@@ -14,9 +16,10 @@
       "@domain/*": ["./src/domain/*"],
       "@application/*": ["./src/application/*"],
       "@infrastructure/*": ["./src/infrastructure/*"],
-      "@main/*": ["./src/main/*"]
+      "@main/*": ["./src/main/*"],
+      "@tests/*": ["./tests/*"]
     },
-    "types": [],
+    "types": ["node", "jest"],
     // For nodejs:
     // "lib": ["esnext"],
     // "types": ["node"],
@@ -48,6 +51,6 @@
     "moduleDetection": "force",
     "skipLibCheck": true
   },
-  "include": ["src/**/*.ts"],
+  "include": ["src/**/*.ts", "tests/**/*.ts", "prisma/**/*.ts", "jest.config.ts"],
   "exclude": ["node_modules", "dist"]
 }

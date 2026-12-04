@@ -1,9 +1,11 @@
 node_modules/
-package-lock.json
 .npmrc
 docs/*
 docs/
 docs/pokeAPI.md
 .env
+.env.test
 /src/generated/prisma
+dist/
+coverage/
 .gitignore

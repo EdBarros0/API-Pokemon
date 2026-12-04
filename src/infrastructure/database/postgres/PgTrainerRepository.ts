@@ -31,10 +31,7 @@ export class PgTrainerRepository implements ITrainerRepository {
   }
 
   async findById(id: string): Promise<Trainer | null> {
-    const result = await postgresPool.query(
-      'SELECT * FROM trainers WHERE id = $1',
-      [id],
-    );
+    const result = await postgresPool.query('SELECT * FROM trainers WHERE id = $1', [id]);
     const row = result.rows[0] as TrainerRow | undefined;
     return row ? mapTrainerRow(row) : null;
   }
@@ -65,15 +62,12 @@ export class PgTrainerRepository implements ITrainerRepository {
       GROUP BY t.id`,
       [id],
     );
-    const row = result.rows[0] as
-      (TrainerRow & { pokemons: Pokemon[] }) | undefined;
+    const row = result.rows[0] as (TrainerRow & { pokemons: Pokemon[] }) | undefined;
 
     return row ? { ...mapTrainerRow(row), pokemons: row.pokemons } : null;
   }
 
-  async create(
-    trainer: Pick<Trainer, 'name' | 'email' | 'city'>,
-  ): Promise<Trainer> {
+  async create(trainer: Pick<Trainer, 'name' | 'email' | 'city'>): Promise<Trainer> {
     try {
       const result = await postgresPool.query(
         'INSERT INTO trainers (name, email, city) VALUES ($1, $2, $3) RETURNING *',
@@ -87,10 +81,7 @@ export class PgTrainerRepository implements ITrainerRepository {
         'code' in error &&
         error.code === '23505'
       ) {
-        throw new AppError(
-          'Já existe um Treinador cadastrado com este e-mail.',
-          409,
-        );
+        throw new AppError('Já existe um Treinador cadastrado com este e-mail.', 409);
       }
 
       throw error;
@@ -98,9 +89,11 @@ export class PgTrainerRepository implements ITrainerRepository {
   }
 
   async update(trainer: Trainer): Promise<void> {
-    await postgresPool.query(
-      'UPDATE trainers SET name = $1, email = $2, city = $3 WHERE id = $4',
-      [trainer.name, trainer.email, trainer.city, trainer.id],
-    );
+    await postgresPool.query('UPDATE trainers SET name = $1, email = $2, city = $3 WHERE id = $4', [
+      trainer.name,
+      trainer.email,
+      trainer.city,
+      trainer.id,
+    ]);
   }
 }

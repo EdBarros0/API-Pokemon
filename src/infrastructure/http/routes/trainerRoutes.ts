@@ -151,11 +151,7 @@ export function makeTrainerRoutes(
     validateRequest({ query: searchTrainersQuerySchema }),
     controller.searchByName,
   );
-  router.get(
-    '/:id',
-    validateRequest({ params: getTrainerByIdSchema }),
-    controller.getById,
-  );
+  router.get('/:id', validateRequest({ params: getTrainerByIdSchema }), controller.getById);
   // Entrega 3: cadastro administrativo restrito a GYM_LEADER/ADMIN.
   router.post(
     '/',

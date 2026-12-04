@@ -1,15 +1,10 @@
-import type {
-  PokemonDetails,
-  PokemonGateway,
-} from '@domain/gateways/pokemons-gateway';
+import type { PokemonDetails, PokemonGateway } from '@domain/gateways/pokemons-gateway';
 import type {
   ExternalPokemonDetails,
   PokemonExternalGateway,
 } from '@domain/gateways/pokemon-external-gateway';
 
-export class InMemoryPokemonGateway
-  implements PokemonGateway, PokemonExternalGateway
-{
+export class InMemoryPokemonGateway implements PokemonGateway, PokemonExternalGateway {
   public pokemons: Record<string, PokemonDetails> = {
     '25': {
       id: 25,
@@ -91,8 +86,7 @@ export class InMemoryPokemonGateway
     if (!pokemon) return null;
 
     const stat = (key: string): number =>
-      pokemon.stats.find(({ name: statName }) => statName === key)?.baseStat ??
-      0;
+      pokemon.stats.find(({ name: statName }) => statName === key)?.baseStat ?? 0;
 
     return {
       id: pokemon.id,
@@ -112,9 +106,7 @@ export class InMemoryPokemonGateway
     const normalizedIdentifier = identifier.trim().toLowerCase();
     return (
       this.pokemons[normalizedIdentifier] ??
-      Object.values(this.pokemons).find(
-        (pokemon) => pokemon.name === normalizedIdentifier,
-      ) ??
+      Object.values(this.pokemons).find((pokemon) => pokemon.name === normalizedIdentifier) ??
       null
     );
   }

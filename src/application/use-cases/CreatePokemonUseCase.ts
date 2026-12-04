@@ -12,14 +12,10 @@ export class CreatePokemonUseCase {
   ) {}
 
   async execute(input: CreatePokemonDTO): Promise<Pokemon> {
-    const externalPokemon = await this.pokemonExternalGateway.findByName(
-      input.name,
-    );
+    const externalPokemon = await this.pokemonExternalGateway.findByName(input.name);
 
     if (!externalPokemon) {
-      throw new NotFoundError(
-        'Pokémon não encontrado na base oficial da PokeAPI',
-      );
+      throw new NotFoundError('Pokémon não encontrado na base oficial da PokeAPI');
     }
 
     const id = String(externalPokemon.id);

@@ -6,10 +6,7 @@ const pokemonTypeSchema = z
   .min(1, 'O tipo do Pokémon é obrigatório');
 
 const pokemonFields = {
-  name: z
-    .string({ error: 'O nome é obrigatório' })
-    .trim()
-    .min(2, 'O nome é obrigatório'),
+  name: z.string({ error: 'O nome é obrigatório' }).trim().min(2, 'O nome é obrigatório'),
   type: pokemonTypeSchema,
   hp: z
     .number({ error: 'HP deve ser um número inteiro' })
@@ -77,10 +74,7 @@ export const listPokemonsQuerySchema = z
   });
 
 export const searchPokemonsQuerySchema = z.object({
-  name: z
-    .string({ error: 'Informe o parâmetro name.' })
-    .trim()
-    .min(1, 'Informe o parâmetro name.'),
+  name: z.string({ error: 'Informe o parâmetro name.' }).trim().min(1, 'Informe o parâmetro name.'),
 });
 
 export type CreatePokemonInput = z.infer<typeof createPokemonSchema>;

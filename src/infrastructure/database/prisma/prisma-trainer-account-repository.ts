@@ -1,7 +1,4 @@
-import {
-  TrainerAccount,
-  type TrainerRole,
-} from '@domain/entities/TrainerAccount';
+import { TrainerAccount, type TrainerRole } from '@domain/entities/TrainerAccount';
 import type { ITrainerAccountRepository } from '@domain/repositories/ITrainerAccountRepository';
 import { prisma } from './client';
 

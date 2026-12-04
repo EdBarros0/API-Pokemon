@@ -4,18 +4,22 @@ import type { IPokemonRepository } from '@domain/repositories/IPokemonRepository
 export class InMemoryPokemonRepository implements IPokemonRepository {
   private pokemons: Pokemon[] = [];
 
-  async findAll(filters: { type?: string; minLevel: number; maxLevel: number }): Promise<Pokemon[]> {
-    return this.pokemons.filter((pokemon) =>
-      (!filters.type || pokemon.type.toLowerCase() === filters.type.toLowerCase()) &&
-      pokemon.level >= filters.minLevel && pokemon.level <= filters.maxLevel,
+  async findAll(filters: {
+    type?: string;
+    minLevel: number;
+    maxLevel: number;
+  }): Promise<Pokemon[]> {
+    return this.pokemons.filter(
+      (pokemon) =>
+        (!filters.type || pokemon.type.toLowerCase() === filters.type.toLowerCase()) &&
+        pokemon.level >= filters.minLevel &&
+        pokemon.level <= filters.maxLevel,
     );
   }
 
   async searchByName(term: string): Promise<Pokemon[]> {
     const normalizedTerm = term.toLowerCase();
-    return this.pokemons.filter((pokemon) =>
-      pokemon.name.toLowerCase().includes(normalizedTerm),
-    );
+    return this.pokemons.filter((pokemon) => pokemon.name.toLowerCase().includes(normalizedTerm));
   }
 
   async count(): Promise<number> {
@@ -32,9 +36,7 @@ export class InMemoryPokemonRepository implements IPokemonRepository {
   }
 
   async update(pokemon: Pokemon): Promise<void> {
-    const index = this.pokemons.findIndex(
-      (storedPokemon) => storedPokemon.id === pokemon.id,
-    );
+    const index = this.pokemons.findIndex((storedPokemon) => storedPokemon.id === pokemon.id);
 
     if (index >= 0) {
       this.pokemons[index] = pokemon;

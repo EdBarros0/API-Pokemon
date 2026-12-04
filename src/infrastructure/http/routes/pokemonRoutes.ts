@@ -215,7 +215,11 @@ export function makePokemonRoutes(
   const canManageCatalog = [ensureAuthenticated, ensureRole(['GYM_LEADER', 'ADMIN'])];
 
   router.get('/', validateRequest({ query: listPokemonsQuerySchema }), controller.list);
-  router.get('/search', validateRequest({ query: searchPokemonsQuerySchema }), controller.searchByName);
+  router.get(
+    '/search',
+    validateRequest({ query: searchPokemonsQuerySchema }),
+    controller.searchByName,
+  );
   router.get('/count', controller.count);
   router.get('/:id', validateRequest({ params: pokemonIdParamsSchema }), controller.getById);
   router.patch(
@@ -224,14 +228,24 @@ export function makePokemonRoutes(
     validateRequest({ params: pokemonIdParamsSchema, body: updatePokemonLevelSchema }),
     controller.updateLevel,
   );
-  router.post('/', ...canManageCatalog, validateRequest({ body: createPokemonSchema }), controller.create);
+  router.post(
+    '/',
+    ...canManageCatalog,
+    validateRequest({ body: createPokemonSchema }),
+    controller.create,
+  );
   router.put(
     '/:id',
     ...canManageCatalog,
     validateRequest({ params: pokemonIdParamsSchema, body: updatePokemonSchema }),
     controller.update,
   );
-  router.delete('/:id', ...canManageCatalog, validateRequest({ params: pokemonIdParamsSchema }), controller.delete);
+  router.delete(
+    '/:id',
+    ...canManageCatalog,
+    validateRequest({ params: pokemonIdParamsSchema }),
+    controller.delete,
+  );
 
   return router;
 }

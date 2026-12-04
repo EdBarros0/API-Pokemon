@@ -8,9 +8,7 @@ if (process.env.NODE_ENV !== 'test' && existsSync('.env')) {
   loadEnvFile();
 }
 
-const booleanFromString = z
-  .enum(['true', 'false'])
-  .transform((value) => value === 'true');
+const booleanFromString = z.enum(['true', 'false']).transform((value) => value === 'true');
 
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),

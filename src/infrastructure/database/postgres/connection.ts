@@ -1,4 +1,3 @@
-
 import { Pool } from 'pg';
 
 export const postgresPool = new Pool({
@@ -7,7 +6,7 @@ export const postgresPool = new Pool({
 
 // Teste inicial de comunicação com o banco de dados
 postgresPool.on('connect', () => {
-  console.log('🐘 [database]: Conexão com o PostgreSQL estabelecida com sucesso!');
+  console.warn('🐘 [database]: Conexão com o PostgreSQL estabelecida com sucesso!');
 });
 
 postgresPool.on('error', (err) => {

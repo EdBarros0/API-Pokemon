@@ -1,5 +1,8 @@
 import type { UpdatePokemonDTO } from '@application/dtos/UpdatePokemonDTO';
-import type { CreatePokemonInput, UpdatePokemonLevelInput } from '@infrastructure/http/schemas/pokemon-schemas';
+import type {
+  CreatePokemonInput,
+  UpdatePokemonLevelInput,
+} from '@infrastructure/http/schemas/pokemon-schemas';
 import { CreatePokemonUseCase } from '@application/use-cases/CreatePokemonUseCase';
 import { CountPokemonsUseCase } from '@application/use-cases/CountPokemonsUseCase';
 import { DeletePokemonUseCase } from '@application/use-cases/DeletePokemonUseCase';
@@ -49,10 +52,7 @@ export class PokemonController {
     return res.status(200).json({ total });
   };
 
-  getById = async (
-    req: Request<{ id: string }>,
-    res: Response,
-  ): Promise<Response> => {
+  getById = async (req: Request<{ id: string }>, res: Response): Promise<Response> => {
     const pokemon = await this.getPokemonByIdUseCase.execute(req.params.id);
 
     return res.status(200).json(pokemon);
@@ -67,26 +67,17 @@ export class PokemonController {
     });
   };
 
-  update = async (
-    req: Request<{ id: string }>,
-    res: Response,
-  ): Promise<Response> => {
+  update = async (req: Request<{ id: string }>, res: Response): Promise<Response> => {
     const data = req.body as UpdatePokemonDTO;
     const pokemon = await this.updatePokemonUseCase.execute(req.params.id, data);
 
     return res.status(200).json(pokemon);
   };
 
-  updateLevel = async (
-    req: Request<{ id: string }>,
-    res: Response,
-  ): Promise<Response> => {
+  updateLevel = async (req: Request<{ id: string }>, res: Response): Promise<Response> => {
     const { newLevel } = req.body as UpdatePokemonLevelInput;
 
-    await this.updatePokemonLevelUseCase.execute(
-      req.params.id,
-      newLevel,
-    );
+    await this.updatePokemonLevelUseCase.execute(req.params.id, newLevel);
 
     return res.status(200).json({
       message: 'Nível do Pokémon atualizado com sucesso.',
@@ -95,10 +86,7 @@ export class PokemonController {
     });
   };
 
-  delete = async (
-    req: Request<{ id: string }>,
-    res: Response,
-  ): Promise<Response> => {
+  delete = async (req: Request<{ id: string }>, res: Response): Promise<Response> => {
     await this.deletePokemonUseCase.execute(req.params.id);
 
     return res.status(204).send();

@@ -61,10 +61,7 @@ export class TrainerController {
     return res.status(200).json(trainers);
   };
 
-  getById = async (
-    req: Request<{ id: string }>,
-    res: Response,
-  ): Promise<Response> => {
+  getById = async (req: Request<{ id: string }>, res: Response): Promise<Response> => {
     const trainer = await this.getTrainerByIdUseCase.execute(req.params.id);
     return res.status(200).json(trainer);
   };
@@ -84,20 +81,14 @@ export class TrainerController {
     });
   };
 
-  update = async (
-    req: Request<{ id: string }>,
-    res: Response,
-  ): Promise<Response> => {
+  update = async (req: Request<{ id: string }>, res: Response): Promise<Response> => {
     if (!isUpdateTrainerDTO(req.body)) {
       return res.status(400).json({
         message: 'Dados do treinador inválidos. Informe name, email e city.',
       });
     }
 
-    const trainer = await this.updateTrainerUseCase.execute(
-      req.params.id,
-      req.body,
-    );
+    const trainer = await this.updateTrainerUseCase.execute(req.params.id, req.body);
 
     return res.status(200).json({
       message: 'Treinador atualizado com sucesso.',

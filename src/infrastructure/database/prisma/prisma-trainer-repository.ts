@@ -25,9 +25,7 @@ export class PrismaTrainerRepository implements ITrainerRepository {
     });
   }
 
-  async create(
-    trainer: Pick<Trainer, 'name' | 'email' | 'city'>,
-  ): Promise<Trainer> {
+  async create(trainer: Pick<Trainer, 'name' | 'email' | 'city'>): Promise<Trainer> {
     return prisma.trainer.create({ data: trainer });
   }
 

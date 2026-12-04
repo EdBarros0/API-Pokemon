@@ -2,10 +2,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import swaggerJSDoc from 'swagger-jsdoc';
 
-const sourceRoutesDirectory = join(
-  process.cwd(),
-  'src/infrastructure/http/routes',
-);
+const sourceRoutesDirectory = join(process.cwd(), 'src/infrastructure/http/routes');
 const routeFiles = existsSync(sourceRoutesDirectory)
   ? join(sourceRoutesDirectory, '*.ts')
   : join(process.cwd(), 'dist/infrastructure/http/routes/*.js');

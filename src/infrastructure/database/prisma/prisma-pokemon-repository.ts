@@ -10,9 +10,7 @@ export class PrismaPokemonRepository implements IPokemonRepository {
   }): Promise<Pokemon[]> {
     return prisma.pokemon.findMany({
       where: {
-        ...(filters.type
-          ? { type: { equals: filters.type, mode: 'insensitive' as const } }
-          : {}),
+        ...(filters.type ? { type: { equals: filters.type, mode: 'insensitive' as const } } : {}),
         level: { gte: filters.minLevel, lte: filters.maxLevel },
       },
     });

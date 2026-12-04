@@ -24,7 +24,7 @@ export const validateRequest = (schemas: RequestValidationSchemas) => {
         });
       }
       if (schemas.params) {
-        req.params = await schemas.params.parseAsync(req.params) as Request['params'];
+        req.params = (await schemas.params.parseAsync(req.params)) as Request['params'];
       }
       next();
     } catch (error) {

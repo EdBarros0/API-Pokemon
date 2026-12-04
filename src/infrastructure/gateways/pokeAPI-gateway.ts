@@ -1,8 +1,5 @@
 import axios from 'axios';
-import type {
-  PokemonDetails,
-  PokemonGateway,
-} from '@domain/gateways/pokemons-gateway';
+import type { PokemonDetails, PokemonGateway } from '@domain/gateways/pokemons-gateway';
 import { AppError } from '@domain/errors/app.error';
 
 interface PokeAPIPokemonResponse {
@@ -51,9 +48,7 @@ export class PokeAPIGateway implements PokemonGateway {
         // A PokéAPI registra altura em decímetros e peso em hectogramas.
         height: response.data.height,
         weight: response.data.weight,
-        types: response.data.types
-          .sort((a, b) => a.slot - b.slot)
-          .map(({ type }) => type.name),
+        types: response.data.types.sort((a, b) => a.slot - b.slot).map(({ type }) => type.name),
         abilities: response.data.abilities.map(({ ability, is_hidden }) => ({
           name: ability.name,
           isHidden: is_hidden,
@@ -64,9 +59,7 @@ export class PokeAPIGateway implements PokemonGateway {
         })),
         sprites: {
           frontDefault: response.data.sprites.front_default,
-          officialArtwork:
-            response.data.sprites.other?.['official-artwork']?.front_default ??
-            null,
+          officialArtwork: response.data.sprites.other?.['official-artwork']?.front_default ?? null,
         },
       };
     } catch (error: unknown) {

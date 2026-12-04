@@ -34,14 +34,12 @@ export class PokeApiAxiosGateway implements PokemonExternalGateway {
         { timeout: 3000 },
       );
       const stat = (statName: string): number =>
-        data.stats.find(({ stat: item }) => item.name === statName)
-          ?.base_stat ?? 0;
+        data.stats.find(({ stat: item }) => item.name === statName)?.base_stat ?? 0;
 
       return {
         id: data.id,
         name: data.name,
-        spriteUrl:
-          data.sprites.other?.['official-artwork']?.front_default ?? null,
+        spriteUrl: data.sprites.other?.['official-artwork']?.front_default ?? null,
         baseExperience: data.base_experience,
         height: data.height,
         weight: data.weight,

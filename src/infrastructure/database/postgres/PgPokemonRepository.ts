@@ -40,25 +40,19 @@ export class PgPokemonRepository implements IPokemonRepository {
   }
 
   async searchByName(term: string): Promise<Pokemon[]> {
-    const result = await postgresPool.query(
-      'SELECT * FROM pokemons WHERE name ILIKE $1',
-      [`%${term}%`],
-    );
+    const result = await postgresPool.query('SELECT * FROM pokemons WHERE name ILIKE $1', [
+      `%${term}%`,
+    ]);
     return result.rows.map(mapPokemonRow);
   }
 
   async count(): Promise<number> {
-    const result = await postgresPool.query(
-      'SELECT COUNT(*)::int AS total FROM pokemons',
-    );
+    const result = await postgresPool.query('SELECT COUNT(*)::int AS total FROM pokemons');
     return result.rows[0].total;
   }
 
   async findById(id: string): Promise<Pokemon | null> {
-    const result = await postgresPool.query(
-      'SELECT * FROM pokemons WHERE id = $1',
-      [id],
-    );
+    const result = await postgresPool.query('SELECT * FROM pokemons WHERE id = $1', [id]);
     const row = result.rows[0];
     return row ? mapPokemonRow(row) : null;
   }
@@ -106,10 +100,7 @@ export class PgPokemonRepository implements IPokemonRepository {
   }
 
   async updateLevel(id: string, newLevel: number): Promise<void> {
-    await postgresPool.query('UPDATE pokemons SET level = $1 WHERE id = $2', [
-      newLevel,
-      id,
-    ]);
+    await postgresPool.query('UPDATE pokemons SET level = $1 WHERE id = $2', [newLevel, id]);
   }
 
   async delete(id: string): Promise<void> {

@@ -10,7 +10,12 @@ export const catchPokemonSchema = z.object({
     .refine((value) => /^[a-z0-9-]+$/.test(value), {
       message: 'Informe um nome válido de Pokémon',
     }),
-  nickname: z.string().trim().min(1).max(50, 'O apelido deve ter no máximo 50 caracteres').optional(),
+  nickname: z
+    .string()
+    .trim()
+    .min(1)
+    .max(50, 'O apelido deve ter no máximo 50 caracteres')
+    .optional(),
   level: z.number().int().min(1).max(100).optional(),
 });
 

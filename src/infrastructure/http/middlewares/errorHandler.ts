@@ -8,7 +8,7 @@ export const errorHandler = (
   error: Error,
   _req: Request,
   res: Response,
-  _next: NextFunction
+  _next: NextFunction,
 ): Response => {
   // 1. Erros Operacionais de Domínio e Regras de Negócio Mapeadas
   if (error instanceof AppError) {
